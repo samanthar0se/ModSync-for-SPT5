@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <MSBuildWarningsAsMessages>NU1702</MSBuildWarningsAsMessages>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector" Version="6.0.0"/>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0"/>
+        <PackageReference Include="NUnit" Version="3.14.0"/>
+        <PackageReference Include="NUnit.Analyzers" Version="3.9.0"/>
+        <PackageReference Include="NUnit3TestAdapter" Version="4.5.0"/>
+        <!--
+          The tests drive production code out of Corter-ModSync.dll, so the test host has to be
+          able to LOAD that assembly and everything its types reference - BasePlugin lives in
+          BepInEx.Unity.IL2CPP, not BepInEx.Core, and its signatures pull in the interop types.
+          These are runtime references (no ExcludeAssets): unlike the game, the test runner has
+          no pre-supplied copies.
+        -->
+        <PackageReference Include="BepInEx.Core" Version="6.0.0-be.94"/>
+        <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.94"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="NUnit.Framework"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\ModSync\ModSync.csproj" />
+      <!-- Crc32 is public in Corter-ModSync, so the tests use that copy. Linking the source file
+           as well (as the 4.x line did) now produces CS0436, because the plugin assembly is a
+           real reference rather than a pile of staged DLLs. -->
+    </ItemGroup>
+
+    <!--
+      The old `..\References\*.dll` staging block is gone: SPT 5.0 gets game and Unity
+      assemblies from the EscapeFromTushonka.GameLibs package, and these tests only exercise
+      pure file/JSON logic, so nothing here loads a Unity type.
+    -->
+
+</Project>

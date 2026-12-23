@@ -1,0 +1,15 @@
+node_modules
+dist
+*/bin
+*/obj
+packages
+*/.vs
+.idea
+coverage
+.vite
+**/*~
+.vscode
+graphify-out
+# Local staging area for hand-testing builds against the live stack.
+# Contains real client/server files and player settings - never commit.
+_local-test-build

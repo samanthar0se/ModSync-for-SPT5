@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    SPT 4 server mods are .NET 9 class libraries that get loaded by the SPT server at startup.
+    Pattern follows server-mod-examples + lessons from NarcoNet (PrivateAssets/ExcludeAssets on
+    SPT packages so they don't get copied to the mod output dir - SPT provides them at runtime).
+
+    SDK is `Microsoft.NET.Sdk.Web` (not the bare `Microsoft.NET.Sdk`) because IHttpListener
+    impls use ASP.NET Core types (HttpContext, HttpRequest, HttpResponse). The Web SDK adds
+    an implicit FrameworkReference to Microsoft.AspNetCore.App which brings those in. All
+    official server-mod-examples use this SDK for the same reason.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>ModSync.Server</RootNamespace>
+
+    <!--
+      Output layout follows the official server-mod-examples convention:
+      bin/<Config>/<ProjectName>/<AssemblyName>/   - drops a clean mod folder you can copy into
+      a real SPT install at user/mods/Corter-ModSync/ for testing.
+    -->
+    <OutputPath>bin\$(Configuration)\$(ProjectName)\$(AssemblyName)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <!-- Don't ship debug symbols or per-build deps.json in mod releases. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!--
+    SPTushonka.* packages come from nuget.org (SPT 4.1.3 renamed them from SPTarkov.*; the
+    assemblies and namespaces are still SPTarkov.*). Versions pinned to 5.0.0.
+      - PrivateAssets="all"      = don't propagate this dep to projects that reference us
+      - ExcludeAssets="runtime"  = don't copy the package DLLs into our build output
+                                   (SPT loads its own copies at runtime; copying would conflict)
+
+    Note the server refuses to load a mod whose SPTarkov.Server.Core reference is a NEWER
+    major.minor than the running server, so these must track the SPT line exactly.
+  -->
+  <ItemGroup>
+    <PackageReference Include="SPTushonka.Common" Version="5.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="SPTushonka.DI" Version="5.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!--
+    Shared utility code (MetroHash, ImoHash, Glob, ModFile, SyncPath) - same code the
+    BepInEx client uses. This is the killer benefit of doing both sides in C#: client
+    and server compute byte-identical hashes from a single source.
+  -->
+  <Import Project="..\ModSync.Utility\ModSync.Utility.projitems" Label="Shared" />
+
+</Project>

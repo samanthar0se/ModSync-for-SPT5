@@ -1,0 +1,40 @@
+# CI pipeline - runs on every push to a supported-version branch and on PRs targeting one.
+# Builds the solution and runs both test suites. No artifacts, no release.
+#
+# Uses a Windows runner to match the release pipeline (Updater is net10.0-windows).
+
+name: CI
+
+on:
+  push:
+    branches: ['SPT4.0.x', 'SPT4.1.x', 'SPT5.0.x']
+  pull_request:
+    branches: ['SPT4.0.x', 'SPT4.1.x', 'SPT5.0.x']
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # SPT 5.0 targets .NET 10 and every project in the solution is net10.0
+      # (net10.0-windows for the Updater). The client plugin is no longer net472:
+      # BepInEx 6 hosts plugins on the .NET 10 CoreCLR that ships in the game folder.
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Run client tests
+        run: dotnet test ModSync.Tests/ModSync.Tests.csproj -c Release --no-build --nologo
+
+      - name: Run server tests
+        run: dotnet test ModSync.Server.Tests/ModSync.Server.Tests.csproj -c Release --no-build --nologo

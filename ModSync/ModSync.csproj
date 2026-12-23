@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    SPT 5.0 client plugin. The game moved to IL2CPP and BepInEx moved from 5 to 6, so this
+    project is no longer a net472 Mono plugin: BepInEx 6 be.94 hosts plugins on the .NET 10
+    CoreCLR that ships in the game folder, and everything loaded by it must be net10.0.
+    Anything older simply does not load.
+
+    We no longer vendor game DLLs in ..\References\. The hollowed game + Unity assemblies and
+    the SPT client modules come from the SP-Tushonka NuGet feed (see ../nuget.config), which
+    pins them to the exact client build. At runtime the plugin binds to the interop assemblies
+    BepInEx generates in <game>\BepInEx\interop, not to these compile-time copies.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>Corter-ModSync</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <LangVersion>latest</LangVersion>
+
+    <!--
+      Required by the SPT 5.0 modding contract: the interop exposes private game members as
+      public, and IL2CPP's generated wrappers need unsafe blocks to marshal some of them.
+      Without this the game throws FieldAccessException/MethodAccessException at runtime.
+    -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!--
+    IncludeAssets="compile" + PrivateAssets="all" on all three: they are compile-time only.
+    The game already ships BepInEx, the interop assemblies and the SPT modules, and copying
+    our own copies into the plugin output breaks every other mod.
+  -->
+  <ItemGroup>
+    <PackageReference Include="BepInEx.Unity.IL2CPP" Version="6.0.0-be.94" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="EscapeFromTushonka.GameLibs" Version="1.3.5.1-48982.8" PrivateAssets="all" />
+    <PackageReference Include="SPTushonka.Modules" Version="5.0.0" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- CRC-32 for verifying bundles fetched on a headless (HeadlessBundles). Linked rather than
+         taken via the shared projitems so it does not land in ModSync.Server.dll, which has no use
+         for it. NOTE: reference it as ModSyncCrc32 - SPT.Custom.Utils also declares a Crc32 that
+         exists in the 4.1.1 reference DLLs but NOT at runtime on 4.1.3. -->
+    <Compile Include="..\ModSync.Utility\Crc32.cs" />
+  </ItemGroup>
+
+  <!-- Shared utility code (MetroHash, Glob, ImoHash, ModFile, SyncPath) lives here. -->
+  <Import Project="..\ModSync.Utility\ModSync.Utility.projitems" Label="Shared" />
+</Project>

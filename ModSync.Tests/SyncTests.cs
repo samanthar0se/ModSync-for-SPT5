@@ -486,16 +486,16 @@ public class HashLocalFilesTests
 
     private readonly Dictionary<string, string> fileContents = new()
     {
-        { @"plugins\file1.dll", "Test content" },
-        { @"plugins\file2.dll", "Test content 2" },
-        { @"plugins\file2.dll.nosync", "" },
-        { @"plugins\file3.dll", "Test content 3" },
-        { @"plugins\file3.dll.nosync.txt", "" },
-        { @"plugins\ModName\mod_name.dll", "Test content 4" },
-        { @"plugins\ModName\.nosync", "" },
-        { @"plugins\OtherMod\other_mod.dll", "Test content 5" },
-        { @"plugins\OtherMod\subdir\image.png", "Test Image" },
-        { @"plugins\OtherMod\subdir\.nosync", "" },
+        { Path.Combine("plugins", "file1.dll"), "Test content" },
+        { Path.Combine("plugins", "file2.dll"), "Test content 2" },
+        { Path.Combine("plugins", "file2.dll.nosync"), "" },
+        { Path.Combine("plugins", "file3.dll"), "Test content 3" },
+        { Path.Combine("plugins", "file3.dll.nosync.txt"), "" },
+        { Path.Combine("plugins", "ModName", "mod_name.dll"), "Test content 4" },
+        { Path.Combine("plugins", "ModName", ".nosync"), "" },
+        { Path.Combine("plugins", "OtherMod", "other_mod.dll"), "Test content 5" },
+        { Path.Combine("plugins", "OtherMod", "subdir", "image.png"), "Test Image" },
+        { Path.Combine("plugins", "OtherMod", "subdir", ".nosync"), "" },
     };
 
     private string testDirectory = string.Empty;
@@ -559,7 +559,7 @@ public class HashLocalFilesTests
     [Test]
     public void TestHashLocalFilesWithSingleFile()
     {
-        var syncPath = Path.Combine(testDirectory, @"plugins\file1.dll");
+        var syncPath = Path.Combine(testDirectory, "plugins", "file1.dll");
 
         var result = Sync.HashLocalFiles(testDirectory, [new SyncPath(syncPath)], exclusions).Result;
 
@@ -567,8 +567,8 @@ public class HashLocalFilesTests
         {
             Assert.That(result, Is.Not.Null);
             Assert.That(result[syncPath], Has.Count.EqualTo(1));
-            Assert.That(result[syncPath], Does.ContainKey(@"plugins\file1.dll"));
-            Assert.That(result[syncPath][@"plugins\file1.dll"].hash, Is.EqualTo("0ce304b7ff04260d67adfdee0af9dd3b"));
+            Assert.That(result[syncPath], Does.ContainKey(Path.Combine("plugins", "file1.dll")));
+            Assert.That(result[syncPath][Path.Combine("plugins", "file1.dll")].hash, Is.EqualTo("0ce304b7ff04260d67adfdee0af9dd3b"));
         });
     }
 

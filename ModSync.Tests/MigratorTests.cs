@@ -20,7 +20,7 @@ public class MigratorTests
     [Test]
     public void TestMigrateNoModSync()
     {
-        var sourceDirectory = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\MigratorTests", "NoModSync"));
+        var sourceDirectory = Path.GetFullPath(Path.Combine("..", "..", "..", "MigratorTests", "NoModSync"));
         var testDirectory = TestUtils.GetTemporaryDirectory();
 
         if (!Directory.Exists(sourceDirectory))
@@ -35,7 +35,7 @@ public class MigratorTests
 
         Assert.That(
             Directory.GetFiles(testDirectory, "*", SearchOption.AllDirectories),
-            Is.EquivalentTo(new List<string> { Path.Combine(testDirectory, @"ModSync_Data\Version.txt") })
+            Is.EquivalentTo(new List<string> { Path.Combine(testDirectory, "ModSync_Data", "Version.txt") })
         );
 
         Directory.Delete(testDirectory, true);
@@ -44,7 +44,7 @@ public class MigratorTests
     [Test]
     public void TestMigrateOldModSyncFile()
     {
-        var sourceDirectory = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\MigratorTests", "OldModSyncFile"));
+        var sourceDirectory = Path.GetFullPath(Path.Combine("..", "..", "..", "MigratorTests", "OldModSyncFile"));
         var testDirectory = TestUtils.GetTemporaryDirectory();
 
         CopyFilesRecursively(sourceDirectory, testDirectory);
@@ -56,7 +56,7 @@ public class MigratorTests
 
         Assert.That(
             Directory.GetFiles(testDirectory, "*", SearchOption.AllDirectories),
-            Is.EquivalentTo(new List<string> { Path.Combine(testDirectory, @"ModSync_Data\Version.txt") })
+            Is.EquivalentTo(new List<string> { Path.Combine(testDirectory, "ModSync_Data", "Version.txt") })
         );
 
         Directory.Delete(testDirectory, true);
@@ -65,7 +65,7 @@ public class MigratorTests
     [Test]
     public void TestMigrateVersionedModSyncFile()
     {
-        var sourceDirectory = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\MigratorTests", "VersionedModSyncFile"));
+        var sourceDirectory = Path.GetFullPath(Path.Combine("..", "..", "..", "MigratorTests", "VersionedModSyncFile"));
         var testDirectory = TestUtils.GetTemporaryDirectory();
 
         CopyFilesRecursively(sourceDirectory, testDirectory);
@@ -126,7 +126,7 @@ public class MigratorTests
     [Test]
     public void TestMigrateModSyncDirectoryFrom080()
     {
-        var sourceDirectory = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\MigratorTests", "ModSyncDirectory"));
+        var sourceDirectory = Path.GetFullPath(Path.Combine("..", "..", "..", "MigratorTests", "ModSyncDirectory"));
         var testDirectory = TestUtils.GetTemporaryDirectory();
 
         CopyFilesRecursively(sourceDirectory, testDirectory);

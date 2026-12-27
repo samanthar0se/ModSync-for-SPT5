@@ -82,7 +82,7 @@ public class IntegrationTests
     [Test]
     public void TestInitialEmptySingleFile()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "InitialEmptySingleFile"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "InitialEmptySingleFile"));
 
         List<string> downloadedFiles = [];
 
@@ -116,7 +116,7 @@ public class IntegrationTests
     [Test]
     public void TestInitialEmptyManyFiles()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "InitialEmptyManyFiles"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "InitialEmptyManyFiles"));
 
         List<string> downloadedFiles = [];
 
@@ -139,19 +139,23 @@ public class IntegrationTests
 
             Assert.That(downloadedFiles, Has.Count.EqualTo(2));
 
-            Assert.That(downloadedFiles, Is.EquivalentTo(new List<string> { @"plugins\SAIN.dll", @"plugins\Corter-ModSync.dll" }));
+            Assert.That(downloadedFiles, Is.EquivalentTo(
+                new List<string> { Path.Combine("plugins", "SAIN.dll"), Path.Combine("plugins", "Corter-ModSync.dll") }
+            ));
 
             Assert.That(filesToDelete, Is.Empty);
 
             Assert.That(previousSync["plugins"], Has.Count.EqualTo(2));
-            Assert.That(previousSync["plugins"].Keys, Is.EquivalentTo(new List<string> { @"plugins\SAIN.dll", @"plugins\Corter-ModSync.dll" }));
+            Assert.That(previousSync["plugins"].Keys, Is.EquivalentTo(
+                new List<string> { Path.Combine("plugins", "SAIN.dll"), Path.Combine("plugins", "Corter-ModSync.dll") }
+            ));
         });
     }
 
     [Test]
     public void TestUpdateSingleFile()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "UpdateSingleFile"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "UpdateSingleFile"));
 
         List<string> downloadedFiles = [];
 
@@ -185,7 +189,7 @@ public class IntegrationTests
     [Test]
     public void TestDoNotUpdateWhenLocalChanges()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "DoNotUpdateWhenLocalChanges"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "DoNotUpdateWhenLocalChanges"));
 
         List<string> downloadedFiles = [];
 
@@ -214,7 +218,7 @@ public class IntegrationTests
     [Test]
     public void TestRemoveSingleFile()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "RemoveSingleFile"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "RemoveSingleFile"));
 
         List<string> downloadedFiles = [];
 
@@ -243,7 +247,7 @@ public class IntegrationTests
     [Test]
     public void TestMismatchedCases()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "MismatchedCases"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "MismatchedCases"));
 
         List<string> downloadedFiles = [];
 
@@ -265,14 +269,14 @@ public class IntegrationTests
             Assert.That(removedFiles["plugins"], Is.Empty);
 
             Assert.That(downloadedFiles, Has.Count.EqualTo(1));
-            Assert.That(downloadedFiles[0], Is.EqualTo(@"plugins\sain.dll"));
+            Assert.That(downloadedFiles[0], Is.EqualTo(Path.Combine("plugins", "sain.dll")));
         });
     }
 
     [Test]
     public void TestClientNoSync()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "ClientNoSync"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "ClientNoSync"));
 
         List<string> downloadedFiles = [];
 
@@ -299,9 +303,9 @@ public class IntegrationTests
     [Test]
     public void TestCreateEmptyDirectories()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "CreateEmptyDirectories"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "CreateEmptyDirectories"));
 
-        Directory.CreateDirectory(Path.Combine(testPath, @"remote\plugins\TestMod\SuperImportantEmptyFolder"));
+        Directory.CreateDirectory(Path.Combine(testPath, "remote", "plugins", "TestMod", "SuperImportantEmptyFolder"));
 
         List<string> downloadedFiles = [];
 
@@ -319,7 +323,7 @@ public class IntegrationTests
         Assert.Multiple(() =>
         {
             Assert.That(createdDirectories["plugins"], Has.Count.EqualTo(1));
-            Assert.That(createdDirectories["plugins"][0], Is.EqualTo(@"plugins\TestMod\SuperImportantEmptyFolder"));
+            Assert.That(createdDirectories["plugins"][0], Is.EqualTo(Path.Combine("plugins", "TestMod", "SuperImportantEmptyFolder")));
         });
     }
 
@@ -327,10 +331,10 @@ public class IntegrationTests
     public void TestIgnoreCreateDirectoryThatIsNotEmpty()
     {
         var testPath = Path.GetFullPath(
-            Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "EmptyDirectoryOnServerButPopulatedOnClient")
+            Path.Combine(Directory.GetCurrentDirectory(), "..", "..", "..", "IntegrationTests", "EmptyDirectoryOnServerButPopulatedOnClient")
         );
 
-        Directory.CreateDirectory(Path.Combine(testPath, @"remote\plugins\EmptyDirectory"));
+        Directory.CreateDirectory(Path.Combine(testPath, "remote", "plugins", "EmptyDirectory"));
 
         List<string> downloadedFiles = [];
 
@@ -348,14 +352,14 @@ public class IntegrationTests
         Assert.Multiple(() =>
         {
             Assert.That(createdDirectories["plugins"], Has.Count.EqualTo(0));
-            Assert.That(createdDirectories["plugins"], Has.No.Member(@"plugins\EmptyDirectory"));
+            Assert.That(createdDirectories["plugins"], Has.No.Member(Path.Combine("plugins", "EmptyDirectory")));
         });
     }
 
     [Test]
     public void TestEnforcedBypassesLocalExclusions()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "EnforcedBypassesLocalExclusions"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "EnforcedBypassesLocalExclusions"));
 
         List<string> downloadedFiles = [];
 
@@ -372,15 +376,17 @@ public class IntegrationTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(updatedFiles["plugins"], Is.EquivalentTo(new List<string> { @"plugins\SAIN\SAIN.dll", @"plugins\SAIN\config.txt" }));
-            Assert.That(removedFiles["plugins"], Is.EquivalentTo(new List<string> { @"plugins\SAIN\ExtraFile.txt" }));
+            Assert.That(updatedFiles["plugins"], Is.EquivalentTo(
+                new List<string> { Path.Combine("plugins", "SAIN", "SAIN.dll"), Path.Combine("plugins", "SAIN", "config.txt") }
+            ));
+            Assert.That(removedFiles["plugins"], Is.EquivalentTo(new List<string> { Path.Combine("plugins", "SAIN", "ExtraFile.txt") }));
         });
     }
 
     [Test]
     public void TestEnforcedOnlySyncedWhenUpdated()
     {
-        var testPath = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), @"..\..\..\IntegrationTests", "EnforcedOnlySyncedWhenUpdated"));
+        var testPath = Path.GetFullPath(Path.Combine("..", "..", "..", "IntegrationTests", "EnforcedOnlySyncedWhenUpdated"));
 
         List<string> downloadedFiles = [];
 

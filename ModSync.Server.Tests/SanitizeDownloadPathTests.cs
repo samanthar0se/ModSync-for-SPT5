@@ -18,14 +18,14 @@ public class SanitizeDownloadPathTests
     [Test]
     public void ValidPath_ReturnsResolvedFullPath()
     {
-        var result = SyncUtil.SanitizeDownloadPath(@"plugins\file.dll", PluginsSyncPath);
+        var result = SyncUtil.SanitizeDownloadPath(Path.Combine("plugins", "file.dll"), PluginsSyncPath);
         Assert.That(result, Does.EndWith("file.dll"));
     }
 
     [Test]
     public void ValidSubPath_IsAccepted()
     {
-        var result = SyncUtil.SanitizeDownloadPath(@"plugins\SAIN\SAIN.dll", PluginsSyncPath);
+        var result = SyncUtil.SanitizeDownloadPath(Path.Combine("plugins", "SAIN", "SAIN.dll"), PluginsSyncPath);
         Assert.That(result, Does.EndWith("SAIN.dll"));
     }
 
@@ -35,7 +35,7 @@ public class SanitizeDownloadPathTests
     public void PathTraversalUpward_ThrowsHttpError400()
     {
         var ex = Assert.Throws<HttpError>(() =>
-            SyncUtil.SanitizeDownloadPath(@"plugins\..\secret.dll", PluginsSyncPath));
+            SyncUtil.SanitizeDownloadPath(Path.Combine("plugins", "..", "secret.dll"), PluginsSyncPath));
 
         Assert.That(ex!.Code, Is.EqualTo(400));
     }
@@ -44,7 +44,7 @@ public class SanitizeDownloadPathTests
     public void DeepPathTraversal_ThrowsHttpError400()
     {
         var ex = Assert.Throws<HttpError>(() =>
-            SyncUtil.SanitizeDownloadPath(@"plugins\..\..\etc\passwd", PluginsSyncPath));
+            SyncUtil.SanitizeDownloadPath(Path.Combine("plugins", "..", "..", "etc", "passwd"), PluginsSyncPath));
 
         Assert.That(ex!.Code, Is.EqualTo(400));
     }
@@ -55,7 +55,7 @@ public class SanitizeDownloadPathTests
     public void FileOutsideAllSyncPaths_ThrowsHttpError400()
     {
         var ex = Assert.Throws<HttpError>(() =>
-            SyncUtil.SanitizeDownloadPath(@"otherDir\file.dll", PluginsSyncPath));
+            SyncUtil.SanitizeDownloadPath(Path.Combine("otherDir", "file.dll"), PluginsSyncPath));
 
         Assert.That(ex!.Code, Is.EqualTo(400));
     }
@@ -65,7 +65,7 @@ public class SanitizeDownloadPathTests
     {
         // patchers is not in syncPaths - even a valid relative path should be rejected
         var ex = Assert.Throws<HttpError>(() =>
-            SyncUtil.SanitizeDownloadPath(@"patchers\SomePatcher.dll", PluginsSyncPath));
+            SyncUtil.SanitizeDownloadPath(Path.Combine("patchers", "SomePatcher.dll"), PluginsSyncPath));
 
         Assert.That(ex!.Code, Is.EqualTo(400));
     }
@@ -75,7 +75,7 @@ public class SanitizeDownloadPathTests
     {
         var syncPaths = new List<SyncPath> { new("plugins"), new("patchers") };
 
-        var result = SyncUtil.SanitizeDownloadPath(@"patchers\SomePatcher.dll", syncPaths);
+        var result = SyncUtil.SanitizeDownloadPath(Path.Combine("patchers", "SomePatcher.dll"), syncPaths);
 
         Assert.That(result, Does.EndWith("SomePatcher.dll"));
     }

@@ -598,7 +598,9 @@ public class ConfigUtil(ISptLogger<ConfigUtil> logger)
 
             var path = ExtractPath(entry);
 
-            if (Path.IsPathRooted(path))
+            // Config files may be copied between Windows and Linux servers.
+            if (Path.IsPathRooted(path) || path.StartsWith('\\')
+                || (path.Length >= 2 && char.IsAsciiLetter(path[0]) && path[1] == ':'))
             {
                 throw new InvalidOperationException(
                     $"Corter-ModSync: SyncPaths must be relative paths. Invalid: '{path}'");

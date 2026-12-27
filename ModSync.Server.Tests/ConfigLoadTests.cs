@@ -243,13 +243,14 @@ public class ConfigLoadTests
         Assert.ThrowsAsync<InvalidOperationException>(() => MakeUtil().LoadAsync());
     }
 
-    [Test]
-    public void ThrowsOnWindowsAbsolutePath()
+    [TestCase(@"C:\Windows\System32")]
+    [TestCase("d:/mods")]
+    [TestCase(@"C:mods")]
+    [TestCase(@"\mods")]
+    [TestCase(@"\\server\share\mods")]
+    public void ThrowsOnWindowsRootedPath(string path)
     {
-        File.WriteAllText(ConfigPath, @"{
-            ""syncPaths"": [""C:\\Windows\\System32""],
-            ""exclusions"": []
-        }");
+        File.WriteAllText(ConfigPath, Json.Serialize(new { syncPaths = new[] { path }, exclusions = Array.Empty<string>() }));
 
         Assert.ThrowsAsync<InvalidOperationException>(() => MakeUtil().LoadAsync());
     }
